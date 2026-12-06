@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { BrowserRouter } from 'react-router-dom'
 import AdminPage from "../AdminPage"
@@ -17,6 +17,12 @@ describe('AdminPage (Story 5.1)', () => {
   })
 
   it('renders admin dashboard header and filter controls', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+
     vi.mocked(api.getAdminSessions).mockResolvedValue({
       total: 1,
       page: 1,
@@ -50,6 +56,16 @@ describe('AdminPage (Story 5.1)', () => {
       expect(screen.getByText('Alice Smith')).toBeInTheDocument()
       expect(screen.getByText('alice@example.com')).toBeInTheDocument()
       expect(screen.getByText('Python')).toBeInTheDocument()
+      expect(screen.getByRole('columnheader', { name: 'Exam Link' })).toBeInTheDocument()
+      expect(screen.getByRole('link', { name: /\/exam\/123e4567-e89b-12d3-a456-426614174000$/ })).toHaveAttribute(
+        'href',
+        `${window.location.origin}/exam/123e4567-e89b-12d3-a456-426614174000`
+      )
     })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Copy exam link for Alice Smith' }))
+    expect(writeText).toHaveBeenCalledWith(
+      `${window.location.origin}/exam/123e4567-e89b-12d3-a456-426614174000`
+    )
   })
 })

@@ -32,6 +32,7 @@ import {
   ChevronRight20Regular,
   CheckmarkCircle20Filled,
   Warning20Filled,
+  Copy20Regular,
 } from '@fluentui/react-icons'
 import { api, type AdminSessionSummary } from '../lib/api'
 import { ThemeToggle } from '../components/ThemeToggle'
@@ -260,13 +261,14 @@ export default function AdminPage() {
                   <TableHeaderCell className={styles.tableHeaderCellCompact}>Violations</TableHeaderCell>
                   <TableHeaderCell className={styles.tableHeaderCellCompact}>Created At</TableHeaderCell>
                   <TableHeaderCell className={styles.tableHeaderCellCompact}>Average Score</TableHeaderCell>
+                  <TableHeaderCell className={styles.tableHeaderCellLink}>Exam Link</TableHeaderCell>
                   <TableHeaderCell className={styles.tableHeaderCellActions}>Actions</TableHeaderCell>
                 </TableRow>
               </TableHeader>
               <TableBody id='table-body-unique'>
                 {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={7} className={styles.tableCellEmpty}>
+                    <TableCell colSpan={8} className={styles.tableCellEmpty}>
                       <div className="flex flex-col items-center gap-3">
                         <Spinner size="medium" />
                         <Text className="text-neutral-500">Loading candidate exam sessions...</Text>
@@ -275,7 +277,7 @@ export default function AdminPage() {
                   </TableRow>
                 ) : sessions.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className={styles.tableCellEmpty}>
+                    <TableCell colSpan={8} className={styles.tableCellEmpty}>
                       <Text className="text-neutral-500">
                         No candidate sessions found matching the selected filters.
                       </Text>
@@ -324,6 +326,33 @@ export default function AdminPage() {
 
                       <TableCell className={styles.tableCell}>
                         {s.average_score !== undefined && s.average_score !== null ? `${s.average_score}/10` : '-'}
+                      </TableCell>
+
+                      <TableCell className={styles.linkCell}>
+                        {(() => {
+                          const examLink = `${window.location.origin}/exam/${s.session_id}`
+                          return (
+                            <div className={styles.linkCellContent}>
+                              <a
+                                href={examLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={styles.examLink}
+                                title={examLink}
+                              >
+                                {examLink}
+                              </a>
+                              <Button
+                                appearance="subtle"
+                                size="small"
+                                icon={<Copy20Regular />}
+                                aria-label={`Copy exam link for ${s.candidate_name}`}
+                                title="Copy exam link"
+                                onClick={() => navigator.clipboard.writeText(examLink)}
+                              />
+                            </div>
+                          )
+                        })()}
                       </TableCell>
 
                       <TableCell>
