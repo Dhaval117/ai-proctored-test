@@ -80,7 +80,7 @@ class TestSchema:
         inspector = inspect(engine)
         cols = {c["name"] for c in inspector.get_columns("exam_sessions")}
         assert {
-            "id", "candidate_id", "language", "experience_years",
+            "id", "candidate_id", "language", "exam_tier",
             "reference_photo", "status", "violation_count", "risk_score",
             "created_at", "completed_at"
         }.issubset(cols)
@@ -145,7 +145,7 @@ class TestExamSessionCRUD:
     def test_create_session(self, db):
         candidate = self._make_candidate(db)
         session = crud.create_session(
-            db, candidate_id=candidate.id, language="Python", experience_years=3
+            db, candidate_id=candidate.id, language="Python", exam_tier="INTERMEDIATE"
         )
         assert session.id is not None
         assert session.status == ExamStatus.SETUP.value
@@ -155,7 +155,7 @@ class TestExamSessionCRUD:
     def test_get_session_found(self, db):
         candidate = self._make_candidate(db)
         session = crud.create_session(
-            db, candidate_id=candidate.id, language="Django", experience_years=2
+            db, candidate_id=candidate.id, language="Django", exam_tier="BEGINNER"
         )
         result = crud.get_session(db, session.id)
         assert result is not None
@@ -168,7 +168,7 @@ class TestExamSessionCRUD:
     def test_activate_session(self, db):
         candidate = self._make_candidate(db)
         session = crud.create_session(
-            db, candidate_id=candidate.id, language="Python", experience_years=1
+            db, candidate_id=candidate.id, language="Python", exam_tier="BEGINNER"
         )
         activated = crud.activate_session(db, session, reference_photo="data:image/jpeg;base64,abc")
         assert activated.status == ExamStatus.ACTIVE.value
@@ -177,7 +177,7 @@ class TestExamSessionCRUD:
     def test_activate_session_wrong_status_raises(self, db):
         candidate = self._make_candidate(db)
         session = crud.create_session(
-            db, candidate_id=candidate.id, language="Python", experience_years=1
+            db, candidate_id=candidate.id, language="Python", exam_tier="BEGINNER"
         )
         crud.activate_session(db, session, reference_photo="photo")
         with pytest.raises(ValueError, match="cannot be verified"):
@@ -186,7 +186,7 @@ class TestExamSessionCRUD:
     def test_complete_session(self, db):
         candidate = self._make_candidate(db)
         session = crud.create_session(
-            db, candidate_id=candidate.id, language="JS", experience_years=2
+            db, candidate_id=candidate.id, language="JS", exam_tier="BEGINNER"
         )
         completed = crud.complete_session(db, session)
         assert completed.status == ExamStatus.COMPLETED.value
@@ -195,7 +195,7 @@ class TestExamSessionCRUD:
     def test_suspend_session(self, db):
         candidate = self._make_candidate(db)
         session = crud.create_session(
-            db, candidate_id=candidate.id, language="Go", experience_years=1
+            db, candidate_id=candidate.id, language="Go", exam_tier="BEGINNER"
         )
         suspended = crud.suspend_session(db, session)
         assert suspended.status == ExamStatus.SUSPENDED.value
@@ -210,7 +210,7 @@ class TestExamQACRUD:
     def _make_session(self, db) -> ExamSession:
         candidate = crud.create_candidate(db, name="QA User", email=f"qa_{id(db)}@test.com")
         return crud.create_session(
-            db, candidate_id=candidate.id, language="Python", experience_years=2
+            db, candidate_id=candidate.id, language="Python", exam_tier="BEGINNER"
         )
 
     def test_create_question(self, db):
@@ -265,30 +265,30 @@ class TestExamQACRUD:
         
         # Session 1: Python, 2 years
         session1 = crud.create_session(
-            db, candidate_id=candidate.id, language="Python", experience_years=2
+            db, candidate_id=candidate.id, language="Python", exam_tier="BEGINNER"
         )
         crud.create_question(db, session_id=session1.id, question_text="Main Python Q1", sequence_number=1, is_follow_up=False)
         crud.create_question(db, session_id=session1.id, question_text="Follow Python Q1", sequence_number=2, is_follow_up=True)
         crud.create_question(db, session_id=session1.id, question_text="Main Python Q2", sequence_number=3, is_follow_up=False)
         
         time.sleep(0.02)
-        # Session 2: Python, 3 years (different experience)
+        # Session 2: Python, different tier
         session2 = crud.create_session(
-            db, candidate_id=candidate.id, language="Python", experience_years=3
+            db, candidate_id=candidate.id, language="Python", exam_tier="ADVANCED"
         )
         crud.create_question(db, session_id=session2.id, question_text="Main Python Q3", sequence_number=1, is_follow_up=False)
         
         time.sleep(0.02)
-        # Session 3: python, 2 years (same experience, should be returned despite case)
+        # Session 3: python, same tier (should be returned despite case)
         session3 = crud.create_session(
-            db, candidate_id=candidate.id, language="python", experience_years=2
+            db, candidate_id=candidate.id, language="python", exam_tier="BEGINNER"
         )
         crud.create_question(db, session_id=session3.id, question_text="Main Python Q4", sequence_number=1, is_follow_up=False)
         time.sleep(0.02)
         crud.create_question(db, session_id=session3.id, question_text="Main Python Q5", sequence_number=2, is_follow_up=False)
 
         # Test limit and filtering
-        recent_qs = crud.get_recent_main_questions(db, language="Python", experience_years=2, limit=2)
+        recent_qs = crud.get_recent_main_questions(db, language="Python", exam_tier="BEGINNER", limit=2)
         
         # Should only get main questions from sessions with Python and 2 years exp
         # Order is desc created_at, so Q5, Q4, Q2, Q1
@@ -308,7 +308,7 @@ class TestProctoringLogCRUD:
     def _make_active_session(self, db) -> ExamSession:
         candidate = crud.create_candidate(db, name="Proctor User", email=f"proctor_{id(db)}@test.com")
         session = crud.create_session(
-            db, candidate_id=candidate.id, language="Python", experience_years=2
+            db, candidate_id=candidate.id, language="Python", exam_tier="BEGINNER"
         )
         crud.activate_session(db, session, reference_photo="photo")
         return session

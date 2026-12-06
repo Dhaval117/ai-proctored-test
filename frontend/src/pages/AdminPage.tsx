@@ -256,7 +256,7 @@ export default function AdminPage() {
               <TableHeader className={styles.tableHeader}>
                 <TableRow>
                   <TableHeaderCell className={styles.tableHeaderCellCandidate}>Candidate</TableHeaderCell>
-                  <TableHeaderCell className={styles.tableHeaderCellLanguage}>Language / Exp</TableHeaderCell>
+                  <TableHeaderCell className={styles.tableHeaderCellLanguage}>Language / Tier</TableHeaderCell>
                   <TableHeaderCell className={styles.tableHeaderCellCompact}>Status</TableHeaderCell>
                   <TableHeaderCell className={styles.tableHeaderCellCompact}>Violations</TableHeaderCell>
                   <TableHeaderCell className={styles.tableHeaderCellCompact}>Created At</TableHeaderCell>
@@ -298,11 +298,9 @@ export default function AdminPage() {
                       <TableCell className={styles.tableCell}>
                         <div>
                           <Text className={styles.languageText}>{s.language}</Text>
-                          {s.language !== "Resume Based" && (
-                            <Text className={styles.expText}>
-                              {s.experience_years} yrs exp
-                            </Text>
-                          )}
+                          <Text className={styles.expText}>
+                            {s.exam_tier.charAt(0) + s.exam_tier.slice(1).toLowerCase()}
+                          </Text>
                         </div>
                       </TableCell>
 

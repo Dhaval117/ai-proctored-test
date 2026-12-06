@@ -32,8 +32,8 @@ describe('AdminPage (Story 5.1)', () => {
           session_id: '123e4567-e89b-12d3-a456-426614174000',
           candidate_name: 'Alice Smith',
           candidate_email: 'alice@example.com',
-          language: 'Python',
-          experience_years: 5,
+          language: 'Resume Based',
+          exam_tier: 'ADVANCED',
           status: 'COMPLETED' as any,
           violation_count: 1,
           risk_score: 10,
@@ -55,7 +55,9 @@ describe('AdminPage (Story 5.1)', () => {
     await waitFor(() => {
       expect(screen.getByText('Alice Smith')).toBeInTheDocument()
       expect(screen.getByText('alice@example.com')).toBeInTheDocument()
-      expect(screen.getByText('Python')).toBeInTheDocument()
+      expect(screen.getByText('Resume Based')).toBeInTheDocument()
+      expect(screen.getByText('Advanced')).toBeInTheDocument()
+      expect(screen.getByRole('columnheader', { name: 'Language / Tier' })).toBeInTheDocument()
       expect(screen.getByRole('columnheader', { name: 'Exam Link' })).toBeInTheDocument()
       expect(screen.getByRole('link', { name: /\/exam\/123e4567-e89b-12d3-a456-426614174000$/ })).toHaveAttribute(
         'href',

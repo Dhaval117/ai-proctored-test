@@ -47,6 +47,12 @@ class NextAction(str, Enum):
     EXAM_COMPLETE = "EXAM_COMPLETE"
 
 
+class ExamTier(str, Enum):
+    BEGINNER = "BEGINNER"
+    INTERMEDIATE = "INTERMEDIATE"
+    ADVANCED = "ADVANCED"
+
+
 # ─────────────────────────────────────────────
 # REQUEST BODIES
 # ─────────────────────────────────────────────
@@ -83,7 +89,7 @@ class CreateSessionRequest(BaseModel):
             "name": "Dhaval Patel",
             "email": "dhaval@example.com",
             "language": "Python",
-            "experience_years": 3,
+            "exam_tier": "INTERMEDIATE",
             "expires_in_hours": 24
         }
     })
@@ -92,8 +98,7 @@ class CreateSessionRequest(BaseModel):
     email: EmailStr
     language: str = Field("Resume Based", min_length=1, max_length=100,
                           description="The technology/language the candidate is being assessed on")
-    experience_years: int = Field(0, ge=0, le=40,
-                                  description="Candidate's self-reported years of experience")
+    exam_tier: ExamTier = Field(ExamTier.INTERMEDIATE, description="Exam difficulty tier")
     expires_in_hours: Optional[int] = Field(None, ge=1, description="Hours until exam link expires")
     resume_text: Optional[str] = Field(None, description="Parsed text from resume for dynamic exam context")
     num_questions: int = Field(5, ge=1, le=20, description="Number of questions for the exam")
@@ -101,7 +106,6 @@ class CreateSessionRequest(BaseModel):
 
 class ParseResumeResponse(BaseModel):
     language: str
-    experience_years: int
     projects_summary: str
 
 
@@ -154,7 +158,7 @@ class SessionDetail(BaseModel):
     candidate_id: uuid.UUID
     candidate_name: str
     language: str
-    experience_years: int
+    exam_tier: ExamTier
     status: ExamStatus
     violation_count: int
     risk_score: int
@@ -198,7 +202,7 @@ class AdminSessionSummary(BaseModel):
     candidate_name: str
     candidate_email: str
     language: str
-    experience_years: int
+    exam_tier: ExamTier
     status: ExamStatus
     violation_count: int
     average_score: Optional[float] = None

@@ -32,7 +32,7 @@ export const CreateExamModal: React.FC<CreateExamModalProps> = ({ onSuccess }) =
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [language, setLanguage] = useState('');
-    const [experience, setExperience] = useState('');
+    const [examTier, setExamTier] = useState<'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'>('INTERMEDIATE');
     const [expiresIn, setExpiresIn] = useState('24');
     const [resumeText, setResumeText] = useState('');
     const [numQuestions, setNumQuestions] = useState('5');
@@ -45,7 +45,7 @@ export const CreateExamModal: React.FC<CreateExamModalProps> = ({ onSuccess }) =
         setName('');
         setEmail('');
         setLanguage('');
-        setExperience('');
+        setExamTier('INTERMEDIATE');
         setExpiresIn('24');
         setResumeText('');
         setNumQuestions('5');
@@ -77,7 +77,6 @@ export const CreateExamModal: React.FC<CreateExamModalProps> = ({ onSuccess }) =
 
             const res = await api.parseResume(formData);
             setLanguage(res.language);
-            setExperience(String(res.experience_years));
             setResumeText(res.projects_summary);
         } catch (err: any) {
             setError(err.message || 'Failed to parse resume');
@@ -97,13 +96,12 @@ export const CreateExamModal: React.FC<CreateExamModalProps> = ({ onSuccess }) =
                 email,
                 expires_in_hours: parseInt(expiresIn, 10),
                 num_questions: parseInt(numQuestions, 10),
-                follow_ups_per_question: parseInt(followUpsPerQuestion, 10)
+                follow_ups_per_question: parseInt(followUpsPerQuestion, 10),
+                language,
+                exam_tier: examTier,
             };
 
-            if (selectedTab === 'manual') {
-                payload.language = language;
-                payload.experience_years = parseInt(experience, 10);
-            } else {
+            if (selectedTab === 'resume') {
                 payload.resume_text = resumeText || null;
             }
 
@@ -174,23 +172,47 @@ export const CreateExamModal: React.FC<CreateExamModalProps> = ({ onSuccess }) =
                                         </div>
                                     </div>
 
-                                    <TabList selectedValue={selectedTab} onTabSelect={(_, d) => setSelectedTab(d.value as string)} className="mt-4">
-                                        <Tab value="manual">Manual Setup</Tab>
+                                    <TabList
+                                        selectedValue={selectedTab}
+                                        onTabSelect={(_, d) => setSelectedTab(d.value as string)}
+                                        className="mt-4 w-full"
+                                        style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))' }}
+                                    >
+                                        <Tab value="manual">Technology</Tab>
                                         <Tab value="resume">Resume Upload</Tab>
                                     </TabList>
 
                                     {selectedTab === 'resume' && (
-                                        <div className="border border-neutral-200 p-4 rounded bg-neutral-50 flex flex-col gap-3">
-                                            <Label>Upload PDF Resume</Label>
-                                            <div className="flex items-center gap-4">
-                                                <input
-                                                    type="file"
-                                                    accept=".pdf"
-                                                    ref={fileInputRef}
-                                                    onChange={handleFileChange}
-                                                    className="block w-full text-sm text-neutral-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100"
-                                                />
-                                                {isParsing && <Spinner size="small" />}
+                                        <div className="p-4 rounded bg-neutral-50">
+                                            <div className="grid grid-cols-2 gap-4">
+                                                <div className="flex flex-col gap-1">
+                                                    <Label required htmlFor="resumeUpload">Upload PDF Resume</Label>
+                                                    <div className="flex items-center gap-2">
+                                                        <input
+                                                            id="resumeUpload"
+                                                            type="file"
+                                                            accept=".pdf"
+                                                            ref={fileInputRef}
+                                                            onChange={handleFileChange}
+                                                            className="block w-full min-w-0 text-sm text-neutral-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-brand-50 file:text-brand-700 hover:file:bg-brand-100"
+                                                        />
+                                                        {isParsing && <Spinner size="small" />}
+                                                    </div>
+                                                </div>
+                                                <div className="flex flex-col gap-1">
+                                                    <Label required htmlFor="resumeExamTier">Exam Tier</Label>
+                                                    <select
+                                                        id="resumeExamTier"
+                                                        required
+                                                        value={examTier}
+                                                        onChange={e => setExamTier(e.target.value as 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED')}
+                                                        className="h-8 rounded border border-neutral-300 px-3"
+                                                    >
+                                                        <option value="BEGINNER">Beginner</option>
+                                                        <option value="INTERMEDIATE">Intermediate</option>
+                                                        <option value="ADVANCED">Advanced</option>
+                                                    </select>
+                                                </div>
                                             </div>
                                             {resumeText && !isParsing && !error && (
                                                 <div className="text-green-600 text-sm font-medium flex items-center gap-2 mt-2">
@@ -207,8 +229,18 @@ export const CreateExamModal: React.FC<CreateExamModalProps> = ({ onSuccess }) =
                                                 <Input id="technologyLanguage" required value={language} onChange={e => setLanguage(e.target.value)} />
                                             </div>
                                             <div className="flex flex-col gap-1">
-                                                <Label required htmlFor="experienceYears">Years of Experience</Label>
-                                                <Input id="experienceYears" type="number" min="0" required value={experience} onChange={e => setExperience(e.target.value)} />
+                                                <Label required htmlFor="examTier">Exam Tier</Label>
+                                                <select
+                                                    id="examTier"
+                                                    required
+                                                    value={examTier}
+                                                    onChange={e => setExamTier(e.target.value as 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED')}
+                                                    className="h-8 rounded border border-neutral-300 px-3"
+                                                >
+                                                    <option value="BEGINNER">Beginner</option>
+                                                    <option value="INTERMEDIATE">Intermediate</option>
+                                                    <option value="ADVANCED">Advanced</option>
+                                                </select>
                                             </div>
                                         </div>
                                     )}

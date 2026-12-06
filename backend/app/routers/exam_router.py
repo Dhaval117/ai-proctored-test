@@ -57,13 +57,13 @@ def get_next_question(session_id: uuid.UUID, db: Session = Depends(get_db), x_ex
         previous_questions = crud.get_recent_main_questions(
             db, 
             language=session.language, 
-            experience_years=session.experience_years, 
+            exam_tier=session.exam_tier,
             limit=PREVIOUS_QUESTIONS_LIMIT
         )
         exam_graph.invoke({
             "session_id": str(session_id),
             "language": session.language,
-            "experience": session.experience_years,
+            "exam_tier": session.exam_tier,
             "question_count": 0,
             "followup_count": 0,
             "messages": [],

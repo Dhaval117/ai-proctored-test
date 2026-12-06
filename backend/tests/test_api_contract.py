@@ -105,7 +105,7 @@ VALID_CREATE_PAYLOAD = {
     "name": "Test Candidate",
     "email": "test@example.com",
     "language": "Python",
-    "experience_years": 3,
+    "exam_tier": "INTERMEDIATE",
 }
 
 VALID_VERIFY_PAYLOAD = {
@@ -168,8 +168,8 @@ class TestCreateSession:
         r = client.post("/api/admin/sessions", headers=auth_headers, json={**VALID_CREATE_PAYLOAD, "email": "not-an-email"})
         assert r.status_code == 422
 
-    def test_negative_experience_returns_422(self, client, auth_headers):
-        r = client.post("/api/admin/sessions", headers=auth_headers, json={**VALID_CREATE_PAYLOAD, "experience_years": -1})
+    def test_invalid_exam_tier_returns_422(self, client, auth_headers):
+        r = client.post("/api/admin/sessions", headers=auth_headers, json={**VALID_CREATE_PAYLOAD, "exam_tier": "EXPERT"})
         assert r.status_code == 422
 
 

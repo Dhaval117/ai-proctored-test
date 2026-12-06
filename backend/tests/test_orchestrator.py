@@ -39,7 +39,7 @@ def test_initialization():
     initial_state: InterviewState = {
         "session_id": session_id,
         "language": "Python",
-        "experience": 3,
+        "exam_tier": "INTERMEDIATE",
         "question_count": 0,
         "followup_count": 0,
         "messages": [],
@@ -66,7 +66,7 @@ def test_submit_good_answer():
     initial_state: InterviewState = {
         "session_id": session_id,
         "language": "Python",
-        "experience": 3,
+        "exam_tier": "INTERMEDIATE",
         "question_count": 0,
         "followup_count": 0,
         "messages": [],
@@ -96,7 +96,7 @@ def test_submit_bad_answer_triggers_followup():
     initial_state: InterviewState = {
         "session_id": session_id,
         "language": "Python",
-        "experience": 3,
+        "exam_tier": "INTERMEDIATE",
         "question_count": 0,
         "followup_count": 0,
         "messages": [],

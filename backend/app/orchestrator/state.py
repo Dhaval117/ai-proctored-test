@@ -4,7 +4,7 @@ from typing import List, Annotated, TypedDict
 class InterviewState(TypedDict):
     session_id: str
     language: str
-    experience: int
+    exam_tier: str
     question_count: int
     followup_count: int
     messages: Annotated[List[dict], operator.add]
