@@ -108,6 +108,11 @@ export const useAdminStyles = makeStyles({
     padding: '14px 16px',
     width: '15%',
   },
+  tableHeaderCellLink: {
+    fontWeight: 700,
+    padding: '14px 16px',
+    width: '20%',
+  },
   tableHeaderCellActions: {
     fontWeight: 700,
     padding: '14px 16px',
@@ -172,6 +177,22 @@ export const useAdminStyles = makeStyles({
     padding: '16px',
     fontSize: '13px',
     color: tokens.colorNeutralForeground3,
+  },
+  linkCell: {
+    padding: '16px',
+  },
+  linkCellContent: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '4px',
+  },
+  examLink: {
+    display: 'block',
+    maxWidth: '220px',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    color: tokens.colorBrandForeground1,
   },
   actionBtn: {
     fontWeight: 600,
