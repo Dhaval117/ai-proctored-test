@@ -22,8 +22,8 @@ describe('AdminReportPage (Story 5.2)', () => {
         session_id: '123e4567-e89b-12d3-a456-426614174000',
         candidate_id: '11111111-1111-1111-1111-111111111111',
         candidate_name: 'Alice Smith',
-        language: 'Python',
-        experience_years: 5,
+        language: 'Resume Based',
+        exam_tier: 'ADVANCED',
         status: 'COMPLETED' as any,
         violation_count: 1,
         risk_score: 20,
@@ -65,6 +65,7 @@ describe('AdminReportPage (Story 5.2)', () => {
 
     await waitFor(() => {
       expect(screen.getByText('Alice Smith')).toBeInTheDocument()
+      expect(screen.getByText(/Tier:/)).toHaveTextContent('Advanced')
       expect(screen.getByText(/Explain Python decorators\./i)).toBeInTheDocument()
       expect(screen.getByText(/Decorators wrap a function to modify its behavior\./i)).toBeInTheDocument()
       expect(screen.getByText(/Score: 9 \/ 10/i)).toBeInTheDocument()

@@ -1,4 +1,4 @@
-def get_init_question_prompt(experience: int, language: str, difficulty: str, resume_text: str = "", previous_questions: list[str] = None) -> str:
+def get_init_question_prompt(exam_tier: str, language: str, difficulty: str, resume_text: str = "", previous_questions: list[str] = None) -> str:
     constraint = ""
     if previous_questions:
         constraint = "\nDo NOT ask any of the following previously asked questions (or questions highly similar to them), but do ensure your new question maintains a similar level of difficulty:\n"
@@ -10,13 +10,13 @@ def get_init_question_prompt(experience: int, language: str, difficulty: str, re
 Candidate's Projects & Resume Context:
 {resume_text}
 
-To start the interview, ask a question based strictly on the candidate's provided resume and projects. Do NOT focus on or ask generic questions about a specific technology or years of experience.{constraint}
+To start the interview, ask a question based strictly on the candidate's provided resume and projects. Do NOT focus on or ask generic questions about a specific technology.{constraint}
 CRITICAL RULE 1: The difficulty of this question MUST be exactly: {difficulty}.
 CRITICAL RULE 2: Choose a truly random, unique angle based on their work described in the resume. Do NOT ask the most standard or common interview questions.
 Output ONLY the question text. Do not include any introductory remarks."""
 
-    return f"""You are an expert technical interviewer. The candidate has {experience} years of experience with {language}.
-To start the interview, ask a question appropriate for their experience level. The question can be either an open-ended conceptual question or a specific factual question with a fixed answer.{constraint}
+    return f"""You are an expert technical interviewer. The candidate is taking a {exam_tier.title()} tier exam in {language}.
+To start the interview, ask a question appropriate for the {exam_tier.title()} tier. The question can be either an open-ended conceptual question or a specific factual question with a fixed answer.{constraint}
 CRITICAL RULE 1: The difficulty of this question MUST be exactly: {difficulty}.
 CRITICAL RULE 2: Choose a truly random technical topic for this question to ensure variety across different interviews. Do NOT ask the most standard or common interview questions, find a unique and unpredictable angle.
 Output ONLY the question text. Do not include any introductory remarks."""
@@ -67,7 +67,7 @@ We have asked {followup_cnt} follow-up question(s) so far for Question #{current
 Ask follow-up question #{followup_cnt + 1} (out of {max_follow_ups} max) for Question #{current_q_num} to probe deeper into the candidate's last answer or test an edge case/real-world application. Address the evaluation feedback: '{current_topic}'. Output ONLY the follow-up question text. Do not include introductory remarks."""
 
 def get_generate_next_question_prompt(
-    experience: int,
+    exam_tier: str,
     language: str,
     history_text: str,
     difficulty: str,
@@ -88,16 +88,16 @@ Candidate's Projects & Resume Context:
 Previous conversation:
 {history_text}
 
-Ask a completely new, distinct technical question based strictly on the candidate's provided resume and projects. Do NOT focus on generic technologies or years of experience.{constraint}
+Ask a completely new, distinct technical question based strictly on the candidate's provided resume and projects. Do NOT focus on generic technologies.{constraint}
 CRITICAL RULE 1: The difficulty of this question MUST be exactly: {difficulty}.
 CRITICAL RULE 2: Choose a truly random, unique angle based on the candidate's experiences and projects described in their resume.
 Output ONLY the question text. Do not include introductory remarks."""
 
-    return f"""You are a technical interviewer. The candidate has {experience} years of experience with {language}.
+    return f"""You are a technical interviewer. The candidate is taking a {exam_tier.title()} tier exam in {language}.
 Previous conversation:
 {history_text}
 
 Ask a completely new, distinct technical question.{constraint}
-CRITICAL RULE 1: The difficulty of this question MUST be exactly: {difficulty}. Ensure it is appropriately calibrated for someone with {experience} years of experience.
+CRITICAL RULE 1: The difficulty of this question MUST be exactly: {difficulty}. Ensure it is appropriately calibrated for a {exam_tier.title()} tier candidate.
 CRITICAL RULE 2: Choose a truly random, completely different technical topic from anything discussed previously to ensure variety.
 Output ONLY the question text. Do not include introductory remarks."""

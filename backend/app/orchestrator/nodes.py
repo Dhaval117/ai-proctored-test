@@ -35,7 +35,7 @@ def init_question_node(state: InterviewState) -> dict:
     llm = get_llm()
     max_main_questions = state.get("num_questions", 5)
     prompt = get_init_question_prompt(
-        experience=state.get("experience", 0),
+        exam_tier=state.get("exam_tier", "INTERMEDIATE"),
         language=state.get("language", "programming"),
         difficulty=get_difficulty(1, max_main_questions),
         resume_text=state.get("resume_text", ""),
@@ -131,7 +131,7 @@ def generate_next_question_node(state: InterviewState) -> dict:
     difficulty = get_difficulty(current_q_num, max_main_questions)
     
     prompt = get_generate_next_question_prompt(
-        experience=state.get("experience", 0),
+        exam_tier=state.get("exam_tier", "INTERMEDIATE"),
         language=state.get("language", "programming"),
         history_text=history_text,
         difficulty=difficulty,

@@ -8,14 +8,20 @@
 // ─────────────────────────────────────────────
 
 export type ExamStatus = 'SETUP' | 'ACTIVE' | 'COMPLETED' | 'SUSPENDED' | 'EXPIRED'
+export type ExamTier = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED'
 
 export interface CreateSessionRequest {
   name: string
   email: string
   language: string
-  experience_years: number
+  exam_tier: ExamTier
   num_questions?: number
   follow_ups_per_question?: number
+}
+
+export interface ParseResumeResponse {
+  language: string
+  projects_summary: string
 }
 
 export interface CreateSessionResponse {
@@ -41,7 +47,7 @@ export interface SessionDetail {
   candidate_id: string
   candidate_name: string
   language: string
-  experience_years: number
+  exam_tier: ExamTier
   status: ExamStatus
   violation_count: number
   average_score?: number | null
@@ -203,7 +209,7 @@ export interface AdminSessionSummary {
   candidate_name: string
   candidate_email: string
   language: string
-  experience_years: number
+  exam_tier: ExamTier
   status: ExamStatus
   violation_count: number
   risk_score: number
@@ -235,7 +241,7 @@ export const api = {
     request<CreateSessionResponse>('POST', '/api/admin/sessions', body),
 
   parseResume: (formData: FormData) =>
-    request<any>('POST', '/api/admin/parse-resume', formData, true),
+    request<ParseResumeResponse>('POST', '/api/admin/parse-resume', formData, true),
 
   checkSessionValidity: (sessionId: string) =>
     request<any>('GET', `/api/sessions/${sessionId}/verify`),

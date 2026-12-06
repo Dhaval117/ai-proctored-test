@@ -85,7 +85,7 @@ def create_session(
     *,
     candidate_id: str,
     language: str,
-    experience_years: int,
+    exam_tier: str,
     expires_at: Optional[datetime] = None,
     resume_text: Optional[str] = None,
     num_questions: int = 5,
@@ -95,7 +95,7 @@ def create_session(
     session = ExamSession(
         candidate_id=candidate_id,
         language=language,
-        experience_years=experience_years,
+        exam_tier=exam_tier,
         status=ExamStatus.SETUP.value,
         violation_count=0,
         risk_score=0,
@@ -235,14 +235,14 @@ def get_session_qa(db: Session, session_id: str) -> list[ExamQA]:
     )
 
 
-def get_recent_main_questions(db: Session, language: str, experience_years: int, limit: int) -> list[str]:
-    """Return recent main questions asked globally for the same language/experience."""
+def get_recent_main_questions(db: Session, language: str, exam_tier: str, limit: int) -> list[str]:
+    """Return recent main questions asked globally for the same language/tier."""
     stmt = (
         select(ExamQA.question_text)
         .join(ExamSession, ExamQA.session_id == ExamSession.id)
         .where(
             ExamSession.language.ilike(language),
-            ExamSession.experience_years == experience_years,
+            ExamSession.exam_tier == exam_tier,
             ExamQA.is_follow_up == False
         )
         .order_by(ExamQA.created_at.desc())

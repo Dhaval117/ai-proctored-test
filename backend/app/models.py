@@ -27,7 +27,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
-from app.schemas import ExamStatus, SeverityLevel, ViolationType
+from app.schemas import ExamStatus, ExamTier, SeverityLevel, ViolationType
 
 
 def _uuid() -> str:
@@ -100,7 +100,11 @@ class ExamSession(Base):
         String(36), ForeignKey("candidates.id", ondelete="CASCADE"), nullable=False, index=True
     )
     language: Mapped[str] = mapped_column(String(100), nullable=False)
-    experience_years: Mapped[int] = mapped_column(Integer, nullable=False)
+    exam_tier: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default=ExamTier.INTERMEDIATE.value,
+    )
     reference_photo: Mapped[str | None] = mapped_column(Text, nullable=True)  # Base64 data URL
     status: Mapped[str] = mapped_column(
         Enum(

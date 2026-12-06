@@ -36,6 +36,7 @@ from app.schemas import (
     TokenResponse,
     CreateSessionRequest,
     CreateSessionResponse,
+    ExamTier,
     ParseResumeResponse,
     AdminUserResponse,
     AdminUserListResponse,
@@ -157,7 +158,6 @@ def parse_resume(file: UploadFile = File(...), current_admin: AdminUser = Depend
     # Skip LLM summarization to return the complete raw PDF text
     return ParseResumeResponse(
         language="Resume Based",
-        experience_years=0,
         projects_summary=text
     )
 
@@ -177,7 +177,7 @@ def create_admin_session(
         db,
         candidate_id=candidate.id,
         language=request.language,
-        experience_years=request.experience_years,
+        exam_tier=request.exam_tier.value,
         expires_at=expires_at,
         resume_text=request.resume_text,
         num_questions=request.num_questions,
@@ -236,7 +236,7 @@ def list_admin_sessions(
             candidate_name=s.candidate.name,
             candidate_email=s.candidate.email,
             language=s.language,
-            experience_years=s.experience_years,
+            exam_tier=ExamTier(s.exam_tier),
             status=ExamStatus(s.status),
             violation_count=s.violation_count,
             average_score=round(sum([q.evaluation_score for q in s.questions if q.evaluation_score is not None]) / len([q for q in s.questions if q.evaluation_score is not None]), 1) if [q for q in s.questions if q.evaluation_score is not None] else None,
@@ -277,7 +277,7 @@ def get_admin_session_detail(
         candidate_id=uuid.UUID(session.candidate_id),
         candidate_name=session.candidate.name,
         language=session.language,
-        experience_years=session.experience_years,
+        exam_tier=ExamTier(session.exam_tier),
         status=ExamStatus(session.status),
         violation_count=session.violation_count,
         risk_score=session.risk_score,
