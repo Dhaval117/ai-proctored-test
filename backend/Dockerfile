@@ -26,15 +26,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY pyproject.toml uv.lock ./
 
 # Install project dependencies without project itself or dev dependencies, including prod extra
-RUN uv sync --frozen --no-install-project --extra dev
+RUN uv sync --frozen --no-install-project --extra dev --extra prod
 
 # Copy backend application code
 COPY . .
 
 # Sync the project itself
-RUN uv sync --frozen --extra dev
-
-RUN alembic upgrade head
+RUN uv sync --frozen --extra dev --extra prod
 
 # Expose FastAPI server port
 EXPOSE 8000

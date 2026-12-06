@@ -17,7 +17,8 @@ To run the entire stack (FastAPI backend + Vite frontend) with a single command 
 ```bash
 # 1. Copy environment template and set your Gemini API Key, Gemini Model and Database URL
 cp backend/.env.example backend/.env
-# (Edit backend/.env to insert your GOOGLE_API_KEY / GEMINI_API_KEY)
+# (Edit backend/.env to insert your GOOGLE_API_KEY / GEMINI_API_KEY.
+# For persistent SQLite storage in Docker, use DATABASE_URL=sqlite:////app/data/dev.db.)
 
 # 2. Launch all containers (the backend automatically uses multi-stage uv dependency caching and installation)
 docker compose up --build
@@ -71,7 +72,12 @@ Before getting started with local development without Docker, ensure you have th
    ```
    *(Note: `uv sync` will automatically create the `.venv` virtual environment and download the required Python version if needed. If you only plan to use the Gemini STT provider, you can safely ignore any warnings related to `torch` or `faster-whisper`.)*
 
-3. **Configure Environment Variables**:
+   If you use PostgreSQL instead of SQLite, install its database driver as well:
+   ```bash
+   uv sync --extra dev --extra prod
+   ```
+
+3. **Configure Environment Variables and Database**:
    Copy `.env.example` to `.env` and configure your Google Gemini API key:
    - **Windows (PowerShell)**:
      ```powershell
@@ -81,11 +87,11 @@ Before getting started with local development without Docker, ensure you have th
      ```bash
      cp .env.example .env
      ```
-   Open `backend/.env` and set your key:
+   Open `backend/.env` and set your key. SQLite is the default and needs no separate database server; its relative file path is resolved from the `backend` directory. For PostgreSQL, create the database first and set `DATABASE_URL` to its connection URL:
    ```ini
    GEMINI_API_KEY="your_google_gemini_api_key_here"
    GEMINI_MODEL="gemini-3.1-flash-lite"
-   DATABASE_URL="sqlite:///./dev.db" # Or postgresql://user:pass@host:5432/dbname
+   DATABASE_URL="sqlite:///./dev.db" # Or postgresql://user:pass@localhost:5432/dbname
    JWT_SECRET_KEY="super_secret_key_that_is_at_least_32_bytes_long_for_hs256"
    PREVIOUS_QUESTIONS_LIMIT=50 # The number of past questions (per language/experience) to provide to the LLM to prevent it from repeating questions globally.
    LIVE_TRANSCRIPTION_ENABLED=true
@@ -95,14 +101,16 @@ Before getting started with local development without Docker, ensure you have th
 4. **Database Migrations**:
    The backend uses **SQLAlchemy** and **Alembic** to manage database schemas (`candidates`, `exam_sessions`, `exam_qa`, `proctoring_logs`).
    
-   - **Run Alembic Migrations directly**:
+   Run this from the `backend` directory after setting `DATABASE_URL` in `backend/.env`. `uv run` uses the project's virtual environment, so you do not need to activate it or install the `alembic` command globally:
      ```bash
-     alembic upgrade head
+     uv run alembic upgrade head
      ```
-   - **Create a New Migration after Model Changes**:
+   The same command works for SQLite and PostgreSQL. When running with Docker Compose, the backend applies migrations automatically at container startup.
+
+   To create a new migration after model changes:
      ```bash
-     alembic revision --autogenerate -m "Add new column or table"
-     alembic upgrade head
+     uv run alembic revision --autogenerate -m "Add new column or table"
+     uv run alembic upgrade head
      ```
 
 5. **Create an Admin User**:
